@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" width="1280" height="330" role="img" aria-label="Genesis: 0 of 600,000 compute units. 0 transactions packed for 0 people. 0 transactions waiting in the mempool.">
+<title>Genesis: 0 of 600,000 compute units. 0 transactions packed for 0 people. 0 transactions waiting in the mempool.</title>
+<style>.tx{fill:#5C1608;animation:ignite .5s ease-out both}@keyframes ignite{0%{fill:#5C1608}45%{fill:#FFFFFF}100%{fill:var(--c)}}@media (prefers-reduced-motion: reduce){.tx{animation:none;fill:var(--c)}}</style>
+<rect width="1280" height="330" rx="20" fill="#000000" stroke="#2B130C" stroke-width="1.5"/>
+<text x="64" y="68" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="32" font-weight="800" fill="#FFF3DF">Genesis</text>
+<text x="1216" y="68" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#8C7F78">0 of 600,000 compute units</text>
+<rect x="64" y="104" width="1152" height="120" rx="8" fill="none" stroke="#4F4541" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="640" y="171" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#8C7F78">Empty. Send the first transaction.</text>
+<text x="64" y="276" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#D2C6BD">0 transactions packed for 0 people. 0 transactions waiting in the mempool.</text>
+</svg>

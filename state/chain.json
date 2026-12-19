@@ -1,0 +1,9 @@
+{
+  "latest_block": {
+    "height": 0,
+    "transactions": []
+  },
+  "mempool": [],
+  "transactions_packed": 0,
+  "players": []
+}

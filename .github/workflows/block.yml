@@ -1,0 +1,63 @@
+name: Pack the block
+
+# A visitor opens an issue titled tx|low, tx|medium, tx|high or tx|max from the
+# fee links in the README. Every run takes all open tx| issues, so runs that
+# GitHub cancels while queued lose nothing.
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: profile-commit
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'tx|')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GH_PAT || github.token }}
+
+      - name: Build the scheduler
+        run: cargo build --release --locked --manifest-path tools/block/Cargo.toml
+
+      - name: Collect open transactions
+        run: |
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,title,author \
+            --jq '[.[] | select(.title | startswith("tx|")) | {issue: .number, user: .author.login, title: .title}]' \
+            > "$RUNNER_TEMP/incoming.json"
+          echo "open transactions: $(jq length "$RUNNER_TEMP/incoming.json")"
+
+      - name: Pack one block
+        run: |
+          tools/block/target/release/profile-block step \
+            state/chain.json "$RUNNER_TEMP/incoming.json" assets/block.svg "$RUNNER_TEMP/notices.json"
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/chain.json assets/block.svg
+          git commit -m "chore: pack block" || exit 0
+          git pull --rebase
+          git push
+
+      - name: Reply and close issues
+        run: |
+          jq -c '.[]' "$RUNNER_TEMP/notices.json" | while read -r notice; do
+            gh issue comment "$(jq -r .issue <<<"$notice")" --repo "$GITHUB_REPOSITORY" --body "$(jq -r .message <<<"$notice")"
+          done
+          jq -r '.[].issue' "$RUNNER_TEMP/incoming.json" | while read -r number; do
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" || true
+          done
