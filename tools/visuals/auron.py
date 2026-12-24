@@ -20,8 +20,8 @@ ALT = ("Auron payment pipeline: Quote, Sign, Verify, Pay out, Receipt. "
        "If the payout fails, the USDC returns to the wallet on-chain.")
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     plate.arrow_markers()
     plate.fade_gradient("g-bid", "bid", 0.5)
     xs = [FIRST_X + i * STEP_X for i in range(len(STEPS))]
@@ -62,8 +62,8 @@ NARROW_HEIGHT = 330
 NARROW_X, NARROW_TOP, NARROW_PITCH = 20, 34, 54
 
 
-def build_narrow(theme, fonts):
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+def build_narrow(fonts):
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     plate.arrow_markers()
     ys = [NARROW_TOP + i * NARROW_PITCH for i in range(len(STEPS))]
     plate.style(

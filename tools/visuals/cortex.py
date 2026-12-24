@@ -34,8 +34,8 @@ def path_through(points):
     return "M" + " L".join(f"{number(x)} {number(y)}" for x, y in points)
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     plate.fade_gradient("g-bid", "bid", 0.4)
     credit_steps = steps(CREDIT_DOLLARS, 50_000)
     margin_steps = steps(MARGIN_PERCENT, 24)
@@ -72,9 +72,9 @@ NARROW_HEIGHT = 330
 NARROW_BARS_X, NARROW_BARS_W, NARROW_ROW_TOP, NARROW_ROW_PITCH = 84, 116, 92, 50
 
 
-def build_narrow(theme, fonts):
+def build_narrow(fonts):
     """The same bands as horizontal bars: margin shrinks and credit grows down the page."""
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     plate.text("f-ask", "margin required", NARROW_BARS_X, 22, 11)
     plate.text("f-bid", "maximum credit", NARROW_BARS_X, 40, 11)
     plate.text("f-muted", "reputation score", 8, 66, 11)

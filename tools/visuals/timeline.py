@@ -42,8 +42,8 @@ def x_at(day, left=PLOT_LEFT, right=PLOT_RIGHT):
     return left + (right - left) * (day - AXIS_START).days / span
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     plate.style(f".halo{{fill:none;stroke:{plate.palette['bid']};stroke-opacity:.4;stroke-width:1.4}}")
     bottom = ROW_TOP + len(PROJECTS) * ROW_PITCH
 
@@ -80,9 +80,9 @@ NARROW_LEFT, NARROW_RIGHT = 8, NARROW_WIDTH - 8
 NARROW_ROW_TOP, NARROW_ROW_PITCH = 52, 38
 
 
-def build_narrow(theme, fonts):
+def build_narrow(fonts):
     """Names above their bars, so the whole 304 px width is spent on time."""
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     plate.style(f".halo{{fill:none;stroke:{plate.palette['bid']};stroke-opacity:.4;stroke-width:1.4}}")
     bottom = NARROW_ROW_TOP + len(PROJECTS) * NARROW_ROW_PITCH
 

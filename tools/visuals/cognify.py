@@ -34,8 +34,8 @@ def gauge(plate, x, y):
     plate.text("f-ask", "50 h", at(50) + 8, y - 14, 11)
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     plate.arrow_markers()
     plate.text("f-ink", QUERY, 24, 36, 26, face="display")
     xs = [FIRST_X + i * PITCH for i in range(len(STEPS))]
@@ -56,8 +56,8 @@ NARROW_X = 20
 NARROW_ROWS = (70, 136, 254, 320)  # the Violation row is taller: it carries the hours gauge
 
 
-def build_narrow(theme, fonts):
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+def build_narrow(fonts):
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     plate.arrow_markers()
     plate.text("f-ink", QUERY, 8, 28, plate.fit_size(QUERY, NARROW_WIDTH - 16, 19, "display"), face="display")
     for index, (y, (title, lines, tone)) in enumerate(zip(NARROW_ROWS, STEPS)):

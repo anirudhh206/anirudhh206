@@ -24,8 +24,8 @@ def gate_marks(x):
     return f"M{x - 7} {PIPE_Y - 13} V{PIPE_Y + 13} M{x + 7} {PIPE_Y - 13} V{PIPE_Y + 13}"
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     plate.arrow_markers()
     plate.style(
         ".flow{stroke-dasharray:3 5;animation:march 1.4s linear infinite}"
@@ -72,8 +72,8 @@ FLOW_X, FIRST_GATE_Y, GATE_PITCH_Y = 20, 156, 46
 SQUARE_X = 296
 
 
-def build_narrow(theme, fonts):
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+def build_narrow(fonts):
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     plate.arrow_markers()
     plate.style(
         ".flow{stroke-dasharray:3 5;animation:march 1.4s linear infinite}"

@@ -26,8 +26,8 @@ def corner_brackets(x, y, w, h, arm=12):
     )
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     plate.arrow_markers()
     plate.fade_gradient("g-bid", "bid", 0.55)
     plate.style(
@@ -85,8 +85,8 @@ NARROW_HEIGHT = 366
 NARROW_BARS_X, NARROW_BARS_W, NARROW_ROW_TOP, NARROW_ROW_PITCH = 100, 170, 198, 30
 
 
-def build_narrow(theme, fonts):
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+def build_narrow(fonts):
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     plate.arrow_markers()
     plate.define(
         f'<linearGradient id="g-bar" x1="0" y1="0" x2="1" y2="0">'

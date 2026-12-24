@@ -1,6 +1,7 @@
 # ADR-001: Profile README layout
 
-Status: accepted, 2026-12-20
+Status: accepted, 2026-12-20. Visual language and layout superseded by ADR-002 (2026-12-21); the
+rendering research below still applies.
 
 ## Context
 
@@ -65,3 +66,39 @@ A tiered, responsive page built only from images we generate and native text.
 - GitHub changes how it sanitizes or sizes images, or stops honouring `<source media>`.
 - The project count grows past about 12, when the timeline needs paging.
 - Real traffic data shows most visitors open the collapsed figures; then show them by default.
+
+## Amendment, 2026-12-20: dark only
+
+The owner asked for the design to be dark. Every plate is now a single dark design with its own
+panel in GitHub's dark canvas colour (`#0D1117`), so it looks dark on a white page and merges into
+the page in GitHub's default dark theme.
+
+- The light variants and the `prefers-color-scheme` sources are gone; each `<picture>` keeps only the
+  phone source. This halves the asset count. The light set is recoverable from commit `e293c8a`.
+- The text between plates is native and follows the visitor's GitHub theme. It cannot be forced dark.
+- Verified on the live profile before this change: GitHub serves the wide plates at 1440 px and the
+  `-narrow` plates at 375 px.
+- Revisit if GitHub's dimmed or high-contrast themes make the panel edges look wrong, or if the
+  owner wants light visitors to get a light design again.
+
+## Amendment, 2026-12-21: first-person voice, a lit panel and one slow light
+
+The owner asked for a README that describes them and their work, with smooth animation and a dark,
+mysterious mood.
+
+- **Voice.** Project text is first person ("I built ..."). A short opening says what the work has in
+  common: systems that show their work. Each example in it comes from a repository fact: Auron
+  refunds on a failed payout, Ashlar's agent cannot sign, and the Numerai validation was checked for
+  a label leak. All eight repositories list a single contributor (GitHub API), so "I" is accurate.
+- **Outline.** `##` for the four sections, `###` for each project, so GitHub's outline menu works.
+  The stack sits under the project name, then the description, then the figure and its footnote.
+- **Mood without decoration.** Each panel is lit from the centre and falls back to `#0D1117` at the
+  rim, so in GitHub's dark theme a plate has no visible edge. One soft beam crosses every plate on a
+  20 s loop that moves for 8 s and rests for 12 s, with a different phase per plate.
+- **Motion budget.** Images animate from page load, so any draw-in on a plate below the fold has
+  finished before it is seen. Only the hero gets an orchestrated intro: the mid price lights, the
+  book draws outward from it, the name emerges from the middle outward. Every other plate relies on
+  loops that fade at both ends, so they restart without a pop. `prefers-reduced-motion` stops all of
+  it and leaves the finished frame.
+- Revisit if the beam reads as a loading shimmer on real displays, or if GitHub starts lazy-loading
+  README images, which would make below-the-fold intros worth adding.

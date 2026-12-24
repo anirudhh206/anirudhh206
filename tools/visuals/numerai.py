@@ -68,8 +68,8 @@ def embargo_panel(plate):
     plate.text("f-muted", "dropped", ERA_X + 266, legend_y, 11)
 
 
-def build(theme, fonts):
-    plate = Plate(theme, fonts, HEIGHT, ALT)
+def build(fonts):
+    plate = Plate(fonts, HEIGHT, ALT)
     alpha_panel(plate)
     embargo_panel(plate)
     return plate.render()
@@ -79,8 +79,8 @@ NARROW_HEIGHT = 424
 NARROW_ERA_PITCH, NARROW_ERA_SIZE = 7.9, 6.4
 
 
-def build_narrow(theme, fonts):
-    plate = Plate(theme, fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
+def build_narrow(fonts):
+    plate = Plate(fonts, NARROW_HEIGHT, ALT, NARROW_WIDTH)
     right, usable = NARROW_WIDTH - 8, NARROW_WIDTH - 16
 
     plate.text("f-ink", "Training for what is scored", 8, 24, 20, face="display")

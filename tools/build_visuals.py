@@ -1,4 +1,4 @@
-"""Generate the profile's visuals as self-contained SVG, in light and dark.
+"""Generate the profile's visuals as self-contained dark SVG plates.
 
 Run:  python tools/build_visuals.py [plate ...]
 
@@ -11,7 +11,7 @@ depth chart is a schematic, not market data. See tools/visuals/ for one module p
 import importlib
 import sys
 
-from visuals.kit import ASSETS, ROOT, THEMES, load_fonts
+from visuals.kit import ASSETS, ROOT, load_fonts
 
 PLATES = ["hero", "auron", "ashlar", "xypher", "cortex", "numerai", "cognify", "timeline"]
 
@@ -22,10 +22,10 @@ def main(selected):
     for name in selected:
         module = importlib.import_module(f"visuals.{name}")
         for suffix, build in (("", module.build), ("-narrow", module.build_narrow)):
-            for theme in THEMES:
-                target = ASSETS / f"{name}{suffix}-{theme}.svg"
-                target.write_text(build(theme, fonts), encoding="utf-8")
-                print("wrote", target.relative_to(ROOT), f"({target.stat().st_size / 1024:.1f} KB)")
+            # The "-dark" suffix keeps the file names stable; dark is the only design.
+            target = ASSETS / f"{name}{suffix}-dark.svg"
+            target.write_text(build(fonts), encoding="utf-8")
+            print("wrote", target.relative_to(ROOT), f"({target.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

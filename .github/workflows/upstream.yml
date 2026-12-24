@@ -20,7 +20,10 @@ jobs:
         with:
           token: ${{ secrets.GH_PAT || github.token }}
 
-      - name: Test the feed script
+      - name: Install the plate builder
+        run: python3 -m pip install fonttools
+
+      - name: Test the scripts and plates
         run: python3 -m unittest discover tools
 
       - name: Rewrite the upstream table
@@ -28,11 +31,20 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
         run: python3 tools/update_upstream.py
 
+      # A failed fetch leaves the previous activity data in place, so the other updates still ship.
+      - name: Refresh the activity graph
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/fetch_activity.py
+          python3 tools/build_dossier.py activity
+
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git commit -m "chore: update upstream work" || exit 0
+          git add README.md data/activity.json assets/dossier/activity.svg assets/dossier/activity-narrow.svg
+          git commit -m "chore: update upstream work and activity" || exit 0
           git pull --rebase
           git push

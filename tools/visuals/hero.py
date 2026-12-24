@@ -40,6 +40,7 @@ class Geometry:
     caption_y: int
     glow_radius: float
     midline: bool
+    core_radius: float
 
     @property
     def mid_x(self):
@@ -55,14 +56,14 @@ WIDE = Geometry(
     name_size=66, name_baseline=120, name_tracking=-0.7, line_size=17, line_baselines=(166, 190),
     pulses=14, stroke=1.8,
     axis=((-50, "-50 bp"), (-25, "-25 bp"), (0, "mid"), (25, "+25 bp"), (50, "+50 bp")),
-    caption_size=11, caption_y=32, glow_radius=3.2, midline=True,
+    caption_size=11, caption_y=32, glow_radius=3.2, midline=True, core_radius=96,
 )
 NARROW = Geometry(
     width=NARROW_WIDTH, height=238, step=4, levels=36, spread=8, baseline=208, chart_top=132,
     name_size=36, name_baseline=50, name_tracking=-0.4, line_size=14.5, line_baselines=(84, 104),
     pulses=7, stroke=1.4,
     axis=((-25, "-25 bp"), (0, "mid"), (25, "+25 bp")),
-    caption_size=10, caption_y=124, glow_radius=2.2, midline=False,
+    caption_size=10, caption_y=124, glow_radius=2.2, midline=False, core_radius=58,
 )
 
 
@@ -118,50 +119,57 @@ def pulse_bars(heights, side, seed, geo):
     return "".join(bars)
 
 
-def side_markup(css_class, heights, side, ghost_heights, pulse_seed, glow, geo):
+def side_markup(css_class, heights, side, ghost_heights, pulse_seed, geo):
     curve = staircase(heights, side, geo)
     ghost = staircase(ghost_heights, side, geo)
     ticks = "".join(
         f"M{number(level_column_x(i, side, geo))} {geo.baseline} V{number(geo.baseline - h)}"
         for i, h in enumerate(heights)
     )
-    glow_attr = ' filter="url(#glow)"' if glow else ""
     return (
         f'<path class="ghost" d="{path_from(ghost[1:-1])}"/>'
         f'<path class="tick s-{css_class}" d="{ticks}"/>'
         f'<path class="area" fill="url(#g-{css_class})" d="{path_from(curve, close=True)}"/>'
         f'<g class="pulse s-{css_class}">{pulse_bars(heights, side, pulse_seed, geo)}</g>'
-        f'<path class="line s-{css_class} round" pathLength="1"{glow_attr} d="{path_from(curve[:-1])}"/>'
+        f'<path class="line s-{css_class} round" pathLength="1" filter="url(#glow)" d="{path_from(curve[:-1])}"/>'
     )
 
 
-def build_plate(theme, fonts, geo):
-    plate = Plate(theme, fonts, geo.height, ALT, geo.width)
+def build_plate(fonts, geo):
+    plate = Plate(fonts, geo.height, ALT, geo.width)
     p = plate.palette
-    top_opacity = 0.42 if theme == "dark" else 0.34
-    plate.fade_gradient("g-bid", "bid", top_opacity)
-    plate.fade_gradient("g-ask", "ask", top_opacity)
+    plate.fade_gradient("g-bid", "bid", 0.42)
+    plate.fade_gradient("g-ask", "ask", 0.42)
     plate.glow_filter(radius=geo.glow_radius)
+    plate.define(
+        '<radialGradient id="core-glow">'
+        f'<stop offset="0" stop-color="{p["ink"]}" stop-opacity=".30"/>'
+        f'<stop offset="1" stop-color="{p["ink"]}" stop-opacity="0"/></radialGradient>'
+    )
+    # One sequence at load: the mid price lights, the book draws outward from it, the name emerges
+    # from the middle outward, then the rest settles. After that only slow loops remain.
     plate.style(
-        f".line{{stroke-width:{geo.stroke};stroke-dasharray:1;animation:draw 2.4s cubic-bezier(.22,.7,.1,1) both}}"
-        ".area{animation:rise 1.6s ease-out .9s both}"
+        f".line{{stroke-width:{geo.stroke};stroke-dasharray:1;animation:draw 2.6s cubic-bezier(.22,.7,.1,1) .35s both}}"
+        ".area{animation:rise 1.8s ease-out 1s both}"
         ".tick{stroke-opacity:.30;stroke-width:.7}"
         f".ghost{{fill:none;stroke:{p['ink']};stroke-opacity:.15;stroke-width:1}}"
         f".pulse path{{stroke-width:{geo.step - 1.6};opacity:0;animation:order 7s ease-in-out infinite}}"
         f".grid{{stroke:{p['grid']};stroke-width:1;stroke-dasharray:2 5;opacity:.9}}"
         f".midline{{stroke:{p['muted']};stroke-width:1;stroke-dasharray:2 4}}"
-        ".name{animation:rise 1.4s ease-out 1s both}"
-        ".caption{animation:rise 1.2s ease-out 1.5s both}"
+        ".name use{animation:rise 1.3s cubic-bezier(.3,.6,.2,1) both}"
+        ".caption{animation:rise 1.4s ease-out 2.9s both}"
+        ".core-in{animation:rise 1.4s ease-out .1s both}"
+        ".core{transform-box:fill-box;transform-origin:center;animation:breathe 7s ease-in-out 1.5s infinite}"
         ".ring{opacity:0;transform-box:fill-box;transform-origin:center;animation:ping 4.2s ease-out 3.2s infinite}"
         "@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
         "@keyframes rise{from{opacity:0}to{opacity:1}}"
+        "@keyframes breathe{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}"
         "@keyframes order{0%,100%{opacity:0}9%{opacity:.5}26%{opacity:0}}"
-        "@keyframes ping{0%{opacity:.6;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}"
+        "@keyframes ping{0%{opacity:0;transform:scale(.4)}12%{opacity:.55}100%{opacity:0;transform:scale(2.6)}}"
     )
     bids, asks = cumulative_depth(15056, geo.levels), cumulative_depth(412, geo.levels)
     ghost_bids, ghost_asks = cumulative_depth(7, geo.levels), cumulative_depth(8, geo.levels)
     scale_max = max(bids[-1], asks[-1], ghost_bids[-1], ghost_asks[-1])
-    glow = bool(p["glow"])
     mid = geo.mid_x
 
     for fraction in (0.25, 0.5, 0.75):
@@ -169,11 +177,17 @@ def build_plate(theme, fonts, geo):
         plate.add(f'<path class="grid" d="M8 {y} H{geo.width - 8}"/>')
     if geo.midline:
         plate.add(f'<path class="midline" d="M{number(mid)} {geo.line_baselines[-1] + 16} V{geo.baseline}"/>')
-    plate.text("name f-ink", NAME, mid, geo.name_baseline, geo.name_size, "middle", "display", geo.name_tracking)
+    plate.text("name f-ink", NAME, mid, geo.name_baseline, geo.name_size, "middle", "display", geo.name_tracking, emerge=(1.5, 0.07))
     for line, baseline in zip(LINES, geo.line_baselines):
         plate.text("caption f-muted", line, mid, baseline, geo.line_size, "middle", "display")
-    plate.add(side_markup("bid", depth_heights(bids, scale_max, geo), -1, depth_heights(ghost_bids, scale_max, geo), 3, glow, geo))
-    plate.add(side_markup("ask", depth_heights(asks, scale_max, geo), +1, depth_heights(ghost_asks, scale_max, geo), 5, glow, geo))
+    plate.add(side_markup("bid", depth_heights(bids, scale_max, geo), -1, depth_heights(ghost_bids, scale_max, geo), 3, geo))
+    plate.add(side_markup("ask", depth_heights(asks, scale_max, geo), +1, depth_heights(ghost_asks, scale_max, geo), 5, geo))
+    # The glow sits on the axis like a light on a floor: clipped at the baseline, never below it.
+    plate.define(f'<clipPath id="above-axis"><rect width="{geo.width}" height="{geo.baseline}"/></clipPath>')
+    plate.add(
+        f'<g class="core-in" clip-path="url(#above-axis)"><circle class="core" cx="{number(mid)}" cy="{geo.baseline}" '
+        f'r="{geo.core_radius}" fill="url(#core-glow)"/></g>'
+    )
     plate.add(f'<path class="s-grid hair" d="M8 {geo.baseline} H{geo.width - 8}"/>')
     plate.add(f'<circle class="f-ink" cx="{number(mid)}" cy="{geo.baseline}" r="2.6"/>')
     plate.add(f'<circle class="ring s-ink hair" cx="{number(mid)}" cy="{geo.baseline}" r="9"/>')
@@ -188,9 +202,9 @@ def build_plate(theme, fonts, geo):
     return plate.render()
 
 
-def build(theme, fonts):
-    return build_plate(theme, fonts, WIDE)
+def build(fonts):
+    return build_plate(fonts, WIDE)
 
 
-def build_narrow(theme, fonts):
-    return build_plate(theme, fonts, NARROW)
+def build_narrow(fonts):
+    return build_plate(fonts, NARROW)
